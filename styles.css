@@ -279,6 +279,12 @@ html[data-theme="light"] .theme-btn .ic-moon{display:block}
   background:radial-gradient(circle at 38% 32%,#202b38 0 20%,#05070a 62%);
   box-shadow:inset 0 0 0 1px rgba(130,180,255,.16);
 }
+/* 安卓挖孔：屏下就是纯黑开孔，不加蓝色镜片反光（那层会让它看起来像渲染图） */
+.device.is-android .cutout[data-cutout=punch]{
+  background:#000;
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.045);
+  top:calc(var(--punch-t, calc(var(--dw) * .06)) + 1px);
+}
 .cutout .cam{display:none}
 .cutout[data-cutout=island] .cam{
   display:block;position:absolute;top:50%;right:calc(var(--dw) * .026 * var(--island-k,1));
@@ -321,9 +327,11 @@ html[data-theme="light"] .theme-btn .ic-moon{display:block}
 .device.is-android .sb-time{display:block;font-size:14px;font-weight:500;letter-spacing:.01em;line-height:1}
 .device.is-android .sb-ios-only{display:none}
 .device.is-android .sb-android-only{display:flex;gap:4px;align-items:center}
+/* 小米（MIUI/HyperOS）比例：信号 12 高、Wi-Fi 11 高、电池横置 12 高（数字在里面） */
 .device.is-android .sb-cell{height:12px}
-.device.is-android .sb-wifi{height:12px}
-.device.is-android .sb-batt{height:15px}
+.device.is-android .sb-wifi{height:11px}
+.device.is-android .sb-batt{height:12px}
+.device.is-android .sb-android-only{gap:5px}
 
 /* 外壳机型（Duo 屏宽差异大）：状态栏按屏宽等比放大，避免在大屏上显得过小 */
 .device.has-shell .sb-icons{gap:calc(var(--dw) * .0137)}
