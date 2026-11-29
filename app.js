@@ -64,10 +64,14 @@ const DEVICES = [
   { id:'ip17pm', os:'ios', name:'iPhone 17 Pro Max', inch:6.9,  w:440, h:956,  r:62,    pad:15.5, cutout:'island', mm:[78.0,163.4] },
   { id:'ip16p',  os:'ios', name:'iPhone 16 Pro',     inch:6.3,  w:402, h:874,  r:62,    pad:14.9, cutout:'island', mm:[71.5,149.6] },
   { id:'ip14',   os:'ios', name:'iPhone 14',         inch:6.1,  w:390, h:844,  r:47.33, pad:20.8, cutout:'notch',  mm:[71.5,146.7] },
-  { id:'mi15u',  os:'android', name:'小米 15 Ultra',    inch:6.73, w:411, h:914,  r:56, pad:15.1, cutout:'punch', mm:[75.3,161.3] },
-  { id:'s25u',   os:'android', name:'Galaxy S25 Ultra', inch:6.9,  w:360, h:780,  r:52, pad:10.3, cutout:'punch', mm:[77.6,162.8] },
-  { id:'p9p',    os:'android', name:'Pixel 9 Pro',      inch:6.3,  w:427, h:952,  r:52, pad:21.2, cutout:'punch', mm:[72.0,152.8] },
-  { id:'agen',   os:'android', name:'Android 通用 · 水滴示例', inch:6.5, w:360, h:780, r:44, pad:15.1, cutout:'waterdrop', mm:[74.9,166.0], generic:true }
+  { id:'mi15u',  os:'android', name:'小米 15 Ultra',    inch:6.73, w:411, h:914,  r:56, pad:15.1, cutout:'punch', mm:[75.3,161.3],
+    sb:24, punch:[.052,.026], clock:{ align:'center', size:.185, weight:500 } },
+  { id:'s25u',   os:'android', name:'Galaxy S25 Ultra', inch:6.9,  w:360, h:780,  r:52, pad:10.3, cutout:'punch', mm:[77.6,162.8],
+    sb:24, punch:[.059,.026], clock:{ align:'center', size:.178, weight:500 } },
+  { id:'p9p',    os:'android', name:'Pixel 9 Pro',      inch:6.3,  w:427, h:952,  r:52, pad:21.2, cutout:'punch', mm:[72.0,152.8],
+    sb:28, punch:[.068,.030], clock:{ align:'left', size:.238, weight:400 } },
+  { id:'agen',   os:'android', name:'Android 通用 · 水滴示例', inch:6.5, w:360, h:780, r:44, pad:15.1, cutout:'waterdrop', mm:[74.9,166.0],
+    sb:24, punch:[.058,.024], clock:{ align:'center', size:.175, weight:500 }, generic:true }
 ];
 
 const CUTOUTS = ['island','notch','waterdrop','punch'];
@@ -656,6 +660,15 @@ function applyDevice(){
   device.style.setProperty('--r', d.r + 'px');
   device.style.setProperty('--pad', pad + 'px');
   device.style.setProperty('--island-k', d.islandK || 1);
+  // 安卓机型参数：状态栏高度 / 挖孔直径与顶部距 / 时钟排版
+  const pk = d.punch || [.042, .06];
+  device.style.setProperty('--sb-h', (d.sb || 24) + 'px');
+  device.style.setProperty('--punch-d', (d.w * pk[0]) + 'px');
+  device.style.setProperty('--punch-t', (d.w * pk[1]) + 'px');
+  const ck = d.clock || { align:'center', size:.17, weight:500 };
+  device.style.setProperty('--clock-size', (d.w * ck.size) + 'px');
+  device.style.setProperty('--clock-weight', ck.weight);
+  device.dataset.clockAlign = ck.align;
   // 锁屏排版基准单位：竖屏取屏宽；横屏（Duo 内屏）取屏高的 0.72，避免字号撑爆
   device.style.setProperty('--ui', (d.landscape ? d.h * 0.72 : d.w) + 'px');
   device.classList.toggle('is-android', d.os === 'android');
@@ -1181,7 +1194,8 @@ function drawCutout(g, d, W, k){
 
 /** 页面里的 SVG 图标 → Image（按 viewBox 放大 8 倍栅格化，2K 下不糊） */
 function svgImage(el, color){
-  const key = (el.getAttribute('class') || '') + '|' + color;
+  // 缓存键必须带上元素自身标记：安卓/iOS 状态栏图标共用 class，只按 class 会串图
+  const key = color + '|' + el.outerHTML;
   if (svgCache.has(key)) return svgCache.get(key);
   const clone = el.cloneNode(true);
   const cs = getComputedStyle(el);
@@ -1225,11 +1239,45 @@ async function buildChromeLayer(d, k){
   const clockRGB = (getComputedStyle(screenEl).getPropertyValue('--clock-rgb') || '').trim() || '255,255,255';
   const gk = (typeof state.glass === 'number' ? state.glass : 60) / 100;
 
-  const sbColor = getComputedStyle(document.querySelector('.statusbar')).color;
+  const sbEl = document.querySelector('.statusbar');
+  const sbColor = getComputedStyle(sbEl).color;
   for (const el of document.querySelectorAll('.sb-icons svg')){
-    const r = toC(el.getBoundingClientRect());
+    const box = el.getBoundingClientRect();
+    if (!box.width || !box.height) continue;      // 隐藏的平台图标组不画
+    const r = toC(box);
     const img = await svgImage(el, sbColor);
     if (img) ops.push(g => g.drawImage(img, r.x, r.y, r.w, r.h));
+  }
+  // 安卓状态栏左上角时间
+  const sbTimeEl = document.getElementById('sbTime');
+  if (sbTimeEl && sbTimeEl.getBoundingClientRect().width > 0){
+    const r = toC(sbTimeEl.getBoundingClientRect());
+    const cs = getComputedStyle(sbTimeEl);
+    ops.push(g => {
+      g.fillStyle = cs.color;
+      g.textAlign = 'left';
+      g.textBaseline = 'middle';
+      g.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * k}px ${cs.fontFamily}`;
+      g.fillText(sbTimeEl.textContent, r.x, r.y + r.h / 2);
+    });
+  }
+  // 安卓锁屏快捷入口
+  for (const sc of document.querySelectorAll('.shortcut')){
+    const box = sc.getBoundingClientRect();
+    if (!box.width) continue;
+    const r = toC(box);
+    const cs = getComputedStyle(sc);
+    const icon = await svgImage(sc.querySelector('svg'), cs.color);
+    ops.push(g => {
+      g.fillStyle = cs.backgroundColor || 'rgba(255,255,255,.16)';
+      g.beginPath();
+      g.arc(r.x + r.w / 2, r.y + r.h / 2, r.w / 2, 0, Math.PI * 2);
+      g.fill();
+      if (icon) {
+        const ir = toC(sc.querySelector('svg').getBoundingClientRect());
+        g.drawImage(icon, ir.x, ir.y, ir.w, ir.h);
+      }
+    });
   }
 
   for (const el of [lockDate, lockTime]){
@@ -1543,6 +1591,8 @@ function tickClock(){
   lockTime.textContent = hh + ':' + mm;
   const wd = ['日','一','二','三','四','五','六'][now.getDay()];
   lockDate.textContent = `${now.getMonth() + 1}月${now.getDate()}日 星期${wd}`;
+  const sbt = document.getElementById('sbTime');
+  if (sbt) sbt.textContent = hh + ':' + mm;   // 安卓状态栏左上角时间
 }
 
 /* ============================================================

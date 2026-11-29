@@ -206,10 +206,11 @@ html[data-theme="light"] .theme-btn .ic-moon{display:block}
 .btn-side.cc{right:-2px;top:40.5%;height:4.2%;width:2px;opacity:.75}
 .scaler.is-android .btn-side{background:linear-gradient(90deg,#4a4e55,#1c1f23)}
 .scaler.is-android .btn-side.act,
-.scaler.is-android .btn-side.vup,
-.scaler.is-android .btn-side.vdn,
 .scaler.is-android .btn-side.cc{display:none}
-.scaler.is-android .btn-side.pwr{right:-2px;top:23%;height:7.4%}
+/* 安卓：音量摇杆在上、电源键在下，都在右侧 */
+.scaler.is-android .btn-side.vup{left:auto;right:-2px;top:16.5%;height:6.2%}
+.scaler.is-android .btn-side.vdn{left:auto;right:-2px;top:23.3%;height:6.2%}
+.scaler.is-android .btn-side.pwr{right:-2px;top:31.5%;height:7.2%}
 
 /* ---------- screen content ---------- */
 .media{position:absolute;inset:0;z-index:1;background:#0a0a0c}
@@ -269,8 +270,8 @@ html[data-theme="light"] .theme-btn .ic-moon{display:block}
   border-radius:0 0 50% 50% / 0 0 100% 100%;
 }
 .cutout[data-cutout=punch]{
-  top:calc(var(--dw) * .06);
-  width:calc(var(--dw) * .042);height:calc(var(--dw) * .042);
+  top:var(--punch-t, calc(var(--dw) * .06));
+  width:var(--punch-d, calc(var(--dw) * .042));height:var(--punch-d, calc(var(--dw) * .042));
   border-radius:50%;
   background:radial-gradient(circle at 38% 32%,#202b38 0 20%,#05070a 62%);
   box-shadow:inset 0 0 0 1px rgba(130,180,255,.16);
@@ -297,12 +298,29 @@ html[data-theme="light"] .theme-btn .ic-moon{display:block}
 }
 /* 状态栏图标用 iOS 固定点值，不随屏宽缩放 */
 .sb-icons{display:flex;align-items:flex-end;gap:5.5px}
+.sb-time{display:none}
+.sb-android-only{display:none}
 .sb-icons svg{display:block;fill:currentColor}
 /* 状态栏图标：高度比按官方 Figma 稿（蜂窝 16 : Wi-Fi 13 : 电池 11） */
 /* 按官方 SVG 的 viewBox 比例：21:15 / 20:15 / 30:14 */
 .sb-cell{height:12.5px;width:auto}   /* → 17.5pt 宽 */
 .sb-wifi{height:12.5px;width:auto}   /* → 16.7pt 宽 */
 .sb-batt{height:11.7px;width:auto}   /* → 25.1pt 宽 */
+
+/* ---------- 安卓状态栏：左时间 + 右侧 Material 图标，高度按机型 24/28dp ---------- */
+.device.is-android .statusbar{
+  top:0;left:0;right:0;height:var(--sb-h,24px);
+  justify-content:space-between;align-items:center;
+  /* 圆角屏（r≈52dp）在 y=12dp 处的边界约 21dp，左右内缩不够会被圆角切掉 */
+  padding:2px calc(var(--dw) * .06) 0;
+  opacity:.92;filter:drop-shadow(0 1px 1px rgba(0,0,0,.28));
+}
+.device.is-android .sb-time{display:block;font-size:14px;font-weight:500;letter-spacing:.01em;line-height:1}
+.device.is-android .sb-ios-only{display:none}
+.device.is-android .sb-android-only{display:flex;gap:4px;align-items:center}
+.device.is-android .sb-cell{height:12px}
+.device.is-android .sb-wifi{height:12px}
+.device.is-android .sb-batt{height:15px}
 
 /* 外壳机型（Duo 屏宽差异大）：状态栏按屏宽等比放大，避免在大屏上显得过小 */
 .device.has-shell .sb-icons{gap:calc(var(--dw) * .0137)}
@@ -341,19 +359,49 @@ html[data-theme="light"] .theme-btn .ic-moon{display:block}
 .orb .ic-flash{height:27px}   /* 字形占圆钮 54.6%（取自 iOS 26 设计稿 31.68/58） */
 .orb .ic-cam{height:22px}     /* 25.83/58 → 44.5%，宽度约 28px */
 
-.device.is-android .lockscreen{align-items:flex-start;text-align:left;padding:calc(var(--dh) * .13) calc(var(--dw) * .075) calc(var(--dh) * .045)}
-.device.is-android .lock-main{align-items:flex-start}
-.device.is-android .lock-date{font-size:calc(var(--dw) * .032);font-weight:500;opacity:.8}
-.device.is-android .lock-time{font-size:calc(var(--dw) * .165);font-weight:400;letter-spacing:-.02em;margin-top:calc(var(--dw) * .01)}
+.device.is-android .lockscreen{padding:calc(var(--dh) * .125) calc(var(--dw) * .06) calc(var(--dh) * .05);align-items:stretch}
+.device.is-android .lock-main{align-items:flex-start;text-align:left}
+.device.is-android[data-clock-align=center] .lock-main{align-items:center;text-align:center;align-self:center}
+.device.is-android .lock-date{font-size:calc(var(--dw) * .032);font-weight:500;opacity:.85;letter-spacing:.01em}
+.device.is-android .lock-time{
+  font-size:var(--clock-size, calc(var(--dw) * .17));
+  font-weight:var(--clock-weight, 500);
+  letter-spacing:-.02em;margin-top:calc(var(--dw) * .008);
+  color:#fff;text-shadow:0 1px 14px rgba(0,0,0,.35);
+  background:none;
+}
+.screen.on-light .device.is-android .lock-time, .device.is-android .screen.on-light .lock-time{
+  color:rgba(20,18,15,.9);text-shadow:0 1px 12px rgba(255,255,255,.4);
+}
 .device.is-android .lock-orbs{display:none}
 
+/* 安卓 14+ 锁屏快捷入口（手电筒 / 相机） */
+.lock-shortcuts{display:none}
+.device.is-android .lock-shortcuts{
+  display:flex;justify-content:space-between;align-items:flex-end;width:100%;
+  padding:0 calc(var(--dw) * .02);
+}
+.device.is-android .shortcut{
+  width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.16);color:#fff;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22);
+}
+.device.is-android .shortcut svg{width:22px;height:22px;fill:currentColor}
+.screen.on-light .device.is-android .shortcut,
+.device.is-android .screen.on-light .shortcut{background:rgba(23,21,18,.10);color:rgba(23,21,18,.82)}
+
 .home-bar{
-  position:absolute;left:50%;bottom:calc(var(--dh) * .0095);transform:translateX(-50%);
-  width:calc(var(--dw) * .345);height:max(4px,calc(var(--dw) * .0115));
+  position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+  width:139px;height:5px;               /* iOS 主屏指示条实测 139×5pt */
   border-radius:999px;background:rgba(255,255,255,.88);
   box-shadow:0 1px 6px rgba(0,0,0,.22);z-index:7;
 }
-.device.is-android .home-bar{height:max(3px,calc(var(--dw) * .0085));opacity:.55;background:#fff}
+/* 安卓手势条：108×4dp，距底 8dp，半透明白 */
+.device.is-android .home-bar{
+  width:108px;height:4px;bottom:8px;border-radius:2px;
+  opacity:.72;background:#fff;box-shadow:none;
+}
 
 /* 横屏（Duo 内屏）：锁屏改用短边基准 --ui 排版，否则字号会被屏宽撑爆 */
 .device.is-landscape .lockscreen{padding:calc(var(--dh) * .16) 0 calc(var(--dh) * .05)}
@@ -399,7 +447,7 @@ html[data-theme="light"] .theme-btn .ic-moon{display:block}
 }
 
 /* 中等亮度壁纸：数字真正半透明，壁纸从笔画里透出来（参考真机效果） */
-.screen.on-glass .lock-time{
+.device:not(.is-android) .screen.on-glass .lock-time, .screen.on-glass .device:not(.is-android) .lock-time{
   background-image:linear-gradient(178deg,
     rgba(var(--clock-rgb,255,255,255), calc(.66 + var(--glass-k,.6) * .30)) 0%,
     rgba(var(--clock-rgb,255,255,255), calc(.61 + var(--glass-k,.6) * .27)) 26%,
@@ -427,7 +475,7 @@ html[data-theme="light"] .theme-btn .ic-moon{display:block}
 }
 
 /* 浅色壁纸下的玻璃：整体转深色，高光改成白色反光 */
-.screen.on-light .lock-time{
+.screen.on-light .device:not(.is-android) .lock-time, .device:not(.is-android) .screen.on-light .lock-time{
   background-image:linear-gradient(178deg,
     rgba(20,18,15,.82) 0%,
     rgba(20,18,15,.74) 26%,
