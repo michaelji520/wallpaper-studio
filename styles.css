@@ -265,9 +265,12 @@ html[data-theme="light"] .theme-btn .ic-moon{display:block}
   width:calc(var(--dw) * .415);height:calc(var(--dw) * .082);
   border-radius:0 0 calc(var(--dw) * .038) calc(var(--dw) * .038);
 }
+/* 水滴屏：真机开孔约 5.6×3.4mm，轮廓是「顶部内凹圆角 + 圆底」，
+   不能用 border-radius 拼（上沿会是直角，像贴上去的黑块） */
 .cutout[data-cutout=waterdrop]{
-  width:calc(var(--dw) * .087);height:calc(var(--dw) * .06);
-  border-radius:0 0 50% 50% / 0 0 100% 100%;
+  width:calc(var(--dw) * .074);height:calc(var(--dw) * .0444);
+  border-radius:0;
+  background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2060%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2C0%20H100%20V10%20A50%2C50%200%200%201%200%2C10%20Z%22%20fill%3D%22%23000%22%2F%3E%3C%2Fsvg%3E") center top / 100% 100% no-repeat;
 }
 .cutout[data-cutout=punch]{
   top:var(--punch-t, calc(var(--dw) * .06));
