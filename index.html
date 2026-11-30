@@ -79,6 +79,7 @@
       </div>
     </div>
 
+    <button class="lang-btn" id="langBtn" type="button" title="Switch to English" aria-label="切换为英文">EN</button>
     <button class="theme-btn" id="themeBtn" type="button" title="切换为浅色主题（快捷键 T）" aria-label="切换为浅色主题">
       <!-- 深色主题下显示太阳：点击切到浅色 -->
       <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
@@ -329,8 +330,8 @@
   </div>
 </div>
 
-<section class="guide" id="guide" aria-labelledby="guide-h">
-  <div class="guide-inner">
+<section class="guide" id="guide" aria-label="使用说明">
+  <div class="guide-inner" data-lang-block="zh">
     <h1 id="guide-h">手机壁纸预览：先在屏幕上看到真机效果</h1>
     <p>壁纸预览台把一张壁纸放进按真机尺寸渲染的锁屏里，让你在真正换壁纸之前就能看清：灵动岛或刘海会不会挡住画面主体、时间日期压在哪个位置、浅色壁纸下锁屏文字会不会糊成一片。整页按逻辑点 1:1 渲染，可以放大到 160% 逐像素检查，也可以缩到「适应窗口」通览构图。</p>
 
@@ -376,6 +377,54 @@
 
     <h3>可以只看壁纸、不要锁屏界面吗？</h3>
     <p>可以，按 <kbd>L</kbd> 开关锁屏界面，或者用「显示」里的开关，导出时会跟随当前状态。</p>
+  </div>
+
+  <div class="guide-inner" data-lang-block="en" hidden>
+    <h1>Phone wallpaper preview: check it on a real device first</h1>
+    <p>Wallpaper Studio renders your wallpaper inside a lock screen built to true device dimensions, so you can see — before you commit — whether the Dynamic Island or notch cuts into the subject, where the clock and date land, and whether light wallpapers swallow the lock screen text. Everything is laid out at logical points, 1:1; zoom to 160% for pixel-level checks or use “Fit” for the whole composition.</p>
+
+    <h3>Three steps</h3>
+    <ol>
+      <li>Pick a device under “Device” — 11 models across iOS and Android, each with its own cutout.</li>
+      <li>Drop an image into the upload area, paste from the clipboard, or paste an image URL. Video wallpapers work too and loop muted.</li>
+      <li>Check the framing with “Fit” or “1:1”, then hit “Download image” to export a 2560px-wide preview.</li>
+    </ol>
+
+    <h2>Devices and cutouts</h2>
+    <p>On iOS you get iPhone 18 Pro Max, iPhone 18 Pro, iPhone Duo (cover and main screens), iPhone 17 Pro Max, iPhone 16 Pro and iPhone 14. On Android: Xiaomi 15 Ultra, Galaxy S25 Ultra, Pixel 9 Pro, plus a generic waterdrop sample. The iPhone 18 series and Duo use official vector bodies — frame, side buttons, Dynamic Island and cameras are reproduced from the original artwork, with screen openings and corner radii aligned per corner.</p>
+    <p>Four cutouts are supported: Dynamic Island, notch, waterdrop and punch hole. Switching devices applies that model's default cutout; you can override it manually.</p>
+
+    <h2>iPhone wallpaper size chart</h2>
+    <p>Export at these sizes to avoid blurring or stretching:</p>
+    <table>
+      <caption class="sr-only">Logical wallpaper sizes and recommended pixel dimensions for iPhone models</caption>
+      <thead>
+        <tr><th scope="col">Device</th><th scope="col">Logical size (pt)</th><th scope="col">Recommended pixels (@3x)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>iPhone 18 Pro Max / 17 Pro Max</td><td>440 × 956</td><td>1320 × 2868</td></tr>
+        <tr><td>iPhone 18 Pro / 16 Pro</td><td>402 × 874</td><td>1206 × 2622</td></tr>
+        <tr><td>iPhone 14</td><td>390 × 844</td><td>1170 × 2532</td></tr>
+        <tr><td>iPhone Duo · Cover</td><td>466 × 678</td><td>1398 × 2034</td></tr>
+        <tr><td>iPhone Duo · Main (landscape)</td><td>890 × 626</td><td>2670 × 1878</td></tr>
+      </tbody>
+    </table>
+
+    <h2>FAQ</h2>
+    <h3>Are my images uploaded to a server?</h3>
+    <p>No. Uploading, scaling, rendering and exporting all happen locally in your browser with Canvas — there is no backend, and your images never leave the device. The only exception is when you paste an image URL: your browser requests that file directly from the third-party host, which can see your IP.</p>
+
+    <h3>How large is the exported image?</h3>
+    <p>“Download image” exports a 2560px-wide PNG including the environment background, the device and the lock screen. Video wallpapers can also be recorded as a 6-second WebM.</p>
+
+    <h3>Do you support live wallpapers?</h3>
+    <p>Yes — mp4 and webm, looping muted, with pause and loop toggles. Video export relies on the browser's MediaRecorder and works in current Chrome, Edge and Safari.</p>
+
+    <h3>Why does it differ slightly from my phone?</h3>
+    <p>The preview is rendered at logical points; radii, cutouts and bezel ratios come from measured parameters. Remaining differences come from system font versions, lock-screen widgets and iOS release changes.</p>
+
+    <h3>Can I hide the lock screen and look at the wallpaper alone?</h3>
+    <p>Press <kbd>L</kbd> to toggle the lock screen, or use the switch under “Display”. Exports follow the current state.</p>
   </div>
 </section>
 </main>

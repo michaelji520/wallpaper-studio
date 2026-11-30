@@ -116,6 +116,10 @@ dist/                 npm run build 的产物（不入库，部署用）
 - 键盘焦点统一 `:focus-visible` 描边；配色圆点与主题按钮补了 `::after` 命中区；Toast 用 `role="status" aria-live="polite"`；滑块补齐 `aria-label`；带 `<noscript>` 兜底。
 - 外壳图加载失败会回退到程序化机身并提示，不会留在页面上显示破图标。
 
+## 多语言
+
+界面支持简体中文 / English，右上角按钮切换，选择存在 `localStorage`（`state.lang`）。静态文案走 `data` 文本节点映射表（`I18N_EN`），动态文案统一走 `t()`；指南区中英各一块、按 `hidden` 互斥；切换时会同步更新 `<html lang>`、`document.title` 与 meta description。
+
 ## 浏览器支持
 
 需要支持 `clip-path: path()` 的现代浏览器（Chrome / Edge / Safari 14+ / Firefox）。

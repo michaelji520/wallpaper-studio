@@ -291,6 +291,7 @@ const DEFAULT_STATE = {
   gloss:true,
   glass:60,        // 液态玻璃浓度 0(极清透)~100(全着色)
   loop:true,
+  lang:'zh',
   theme:'light',   // 'dark' | 'light'（默认浅色）
   shellColors:{}   // shell key -> colorway id
 };
@@ -500,6 +501,223 @@ function buildWallpapers(){
 }
 
 /* ============================================================
+   多语言（zh-CN / en）
+   ============================================================ */
+
+const I18N_EN = {
+  /* 顶栏与面板 */
+  '壁纸预览台': '',
+  '下载图片': 'Download image',
+  '下载视频': 'Download video',
+  '适应': 'Fit',
+  '控制台': 'Controls',
+  '重置': 'Reset',
+  '设备': 'Device',
+  '屏幕开孔': 'Cutout',
+  '灵动岛': 'Dynamic Island',
+  '刘海': 'Notch',
+  '水滴': 'Waterdrop',
+  '挖孔': 'Punch hole',
+  '机身配色': 'Finish',
+  '壁纸': 'Wallpaper',
+  '拖入或点击上传': 'Drop or click to upload',
+  'JPG / PNG / WEBP / MP4 · 视频静音循环': 'JPG / PNG / WEBP / MP4 · videos loop muted',
+  '应用': 'Apply',
+  '预设壁纸': 'Presets',
+  '清除': 'Clear',
+  '暂停视频': 'Pause',
+  '播放视频': 'Play',
+  '循环': 'Loop',
+  '填充': 'Fill',
+  '环境': 'Environment',
+  '虚化': 'Blur',
+  '亮度': 'Brightness',
+  '显示': 'Display',
+  '锁屏界面': 'Lock screen',
+  '时间 · 状态栏 · 小白条': 'Clock · status bar · home bar',
+  '屏幕反光': 'Screen glare',
+  '玻璃高光与暗角': 'Glass shine & vignette',
+  '玻璃': 'Glass',
+  '松开以应用壁纸': 'Drop to apply',
+  '视频': 'Video',
+  '导出内容区 PNG（2560px 宽）': 'Export PNG (2560px wide)',
+  '录制内容区视频（6 秒 WebM，需视频壁纸）': 'Record video (6s WebM, needs a video wallpaper)',
+  '适应窗口（快捷键 F）': 'Fit to window (F)',
+  '逻辑尺寸 1:1（快捷键 1）': 'Actual size 1:1 (1)',
+  '缩放': 'Zoom',
+  '壁纸预览区': 'Wallpaper preview',
+  '选择机型': 'Choose device',
+  '粘贴图片 / 视频 URL': 'Paste image / video URL',
+  '上传背景图': 'Upload background image',
+  '背景虚化': 'Background blur',
+  '背景亮度': 'Background brightness',
+  '液态玻璃浓度': 'Liquid glass intensity',
+  '液态玻璃浓度：0 极清透 · 100 全着色': 'Liquid glass intensity: 0 clear · 100 tinted',
+  '动态壁纸示例（6s 循环）': 'Live wallpaper sample (6s loop)',
+  '切换为深色主题（快捷键 T）': 'Switch to dark theme (T)',
+  '切换为浅色主题（快捷键 T）': 'Switch to light theme (T)',
+
+  /* 机型 */
+  'iPhone Duo · 外屏': 'iPhone Duo · Cover',
+  'iPhone Duo · 内屏': 'iPhone Duo · Main',
+  '小米 15 Ultra': 'Xiaomi 15 Ultra',
+  'Android 通用 · 水滴示例': 'Android · waterdrop sample',
+  '通用基准': 'generic baseline',
+
+  /* 壁纸 / 环境 / 配色名称 */
+  '晨曦': 'Dawn',
+  '晨霭': 'Haze',
+  '曜黑': 'Obsidian',
+  '极光': 'Aurora',
+  '沙丘': 'Dune',
+  '深海': 'Abyss',
+  '石墨': 'Slate',
+  '薄雾': 'Mist',
+  '雾白': 'Mist white',
+  '陶土': 'Clay',
+  '牛仔布': 'Denim',
+  '酒红': 'Burgundy',
+  '冰川蓝': 'Glacier blue',
+  '银': 'Silver',
+  '星光白': 'Starlight',
+
+  /* 媒体状态 */
+  '拖入图片或视频': 'Drop an image or video',
+  '壁纸不可用': 'Wallpaper unavailable',
+  '未设置': 'None',
+  '自定义': 'Custom',
+
+  /* 提示 */
+  '请输入 http(s) 或 data 链接': 'Enter an http(s) or data URL',
+  '壁纸：{name}': 'Wallpaper: {name}',
+  '壁纸已应用': 'Wallpaper applied',
+  '已恢复默认': 'Reset to defaults',
+  '已清除壁纸': 'Wallpaper cleared',
+  '背景图已应用': 'Background applied',
+  '动态壁纸已应用 · 静音循环': 'Live wallpaper applied · muted loop',
+  '已粘贴剪贴板图片': 'Pasted image from clipboard',
+  '仅支持图片或视频文件': 'Only image or video files are supported',
+  '当前浏览器不支持视频录制': 'This browser cannot record video',
+  '视频导出需要先选择视频壁纸': 'Pick a video wallpaper first',
+  '外壳图加载失败，已回退到简化机身': 'Device frame failed to load, using a simplified body',
+  '跨域素材无法导出，请改用本地上传': 'Cross-origin asset cannot be exported — upload it locally',
+  '视频导出失败：{msg}': 'Video export failed: {msg}',
+  '导出失败：{msg}': 'Export failed: {msg}',
+  '已导出 {sec} 秒视频': 'Exported a {sec}s video',
+  '已导出 {w} × {h} PNG': 'Exported {w} × {h} PNG',
+  '视频已应用': 'Video applied',
+  '图片已应用': 'Image applied',
+  '未知错误': 'unknown error'
+};
+
+const I18N_META = {
+  zh: {
+    title: '手机壁纸预览工具 · 真机 1:1 锁屏效果预览 | 壁纸预览台',
+    desc: '上传图片或视频，按 iPhone 18 Pro Max、Duo 与 Android 真机尺寸 1:1 预览壁纸和锁屏效果，支持灵动岛/刘海，可导出 2K PNG。'
+  },
+  en: {
+    title: 'Phone wallpaper preview — lock-screen mockups at real 1:1 scale',
+    desc: 'Preview wallpapers and lock screens at true device scale for iPhone 18 Pro Max, Duo and Android phones. Dynamic Island / notch cutouts, 2K PNG export.'
+  }
+};
+
+let LANG = 'zh';
+const TR_TEXT = new WeakMap();   // text node -> 原始中文
+const TR_ATTR = new WeakMap();   // element -> { attr: 原始中文 }
+const TR_ATTRS = ['title', 'aria-label', 'placeholder'];
+
+/** 取词：LANG=en 时按中文原文查表，支持 {var} 占位 */
+function t(s, vars){
+  if (s == null) return '';
+  const en = LANG === 'en' ? I18N_EN[s] : undefined;
+  let out = en === undefined ? s : en;
+  if (vars) out = out.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
+  return out;
+}
+
+function translateTextNodes(){
+  const skip = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA']);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode(n){
+      if (skip.has(n.parentElement && n.parentElement.tagName)) return NodeFilter.FILTER_REJECT;
+      if (n.parentElement && n.parentElement.closest('.guide-inner[data-lang-block="en"]')) return NodeFilter.FILTER_REJECT;
+      // 已经翻译过的节点必须继续处理，否则切回中文时它已是英文、会被中文正则挡掉
+      if (TR_TEXT.has(n)) return NodeFilter.FILTER_ACCEPT;
+      return /[\u4e00-\u9fa5]/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    }
+  });
+  const list = [];
+  while (walker.nextNode()) list.push(walker.currentNode);
+  for (const node of list){
+    if (!TR_TEXT.has(node)) TR_TEXT.set(node, node.nodeValue);
+    const zh = TR_TEXT.get(node);
+    const key = zh.trim();
+    const en = I18N_EN[key];
+    if (en === undefined) continue;
+    node.nodeValue = LANG === 'en' ? zh.replace(key, en) : zh;
+  }
+}
+
+function translateAttributes(){
+  for (const el of document.querySelectorAll('[title],[aria-label],[placeholder]')){
+    for (const attr of TR_ATTRS){
+      const cur = el.getAttribute(attr);
+      if (cur == null) continue;
+      let rec = TR_ATTR.get(el);
+      if (!rec){ rec = {}; TR_ATTR.set(el, rec); }
+      if (rec[attr] === undefined){
+        if (!/[\u4e00-\u9fa5]/.test(cur)) continue;   // 英文值不入缓存
+        rec[attr] = cur;
+      }
+      const zh = rec[attr];
+      if (!/[\u4e00-\u9fa5]/.test(zh)) continue;
+      el.setAttribute(attr, LANG === 'en' ? (I18N_EN[zh] || zh) : zh);
+    }
+  }
+}
+
+function updateLangButton(){
+  const btn = document.getElementById('langBtn');
+  if (!btn) return;
+  btn.textContent = LANG === 'en' ? '中文' : 'EN';
+  btn.setAttribute('aria-label', LANG === 'en' ? 'Switch to Chinese' : '切换为英文');
+  btn.title = LANG === 'en' ? 'Switch to Chinese' : 'Switch to English';
+}
+
+/** 应用语言：静态文案 + 属性 + 动态列表 + 页面元信息 */
+function applyLang(lang, persist){
+  LANG = lang === 'en' ? 'en' : 'zh';
+  document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-CN';
+
+  translateTextNodes();
+  translateAttributes();
+  const guideEl = document.getElementById('guide');
+  if (guideEl) guideEl.setAttribute('aria-label', LANG === 'en' ? 'Guide' : '使用说明');
+  updateLangButton();
+
+  // 指南区：中英两块互斥
+  document.querySelectorAll('.guide-inner[data-lang-block]').forEach(el => {
+    el.hidden = el.dataset.langBlock !== LANG;
+  });
+
+  // 动态渲染的内容重建（机型名、预设名、配色名、元信息行）
+  if (typeof buildDeviceOptions === 'function') buildDeviceOptions();
+  if (typeof buildPresets === 'function') buildPresets();
+  if (typeof buildSwatches === 'function') buildSwatches();
+  if (typeof applyDevice === 'function') applyDevice();
+  if (typeof applyMedia === 'function') applyMedia();
+  if (typeof updateThemeButton === 'function') updateThemeButton();
+  if (typeof tickClock === 'function') tickClock();
+
+  const meta = I18N_META[LANG];
+  document.title = meta.title;
+  const descEl = document.querySelector('meta[name="description"]');
+  if (descEl) descEl.setAttribute('content', meta.desc);
+
+  if (persist){ state.lang = LANG; save(); }
+}
+
+/* ============================================================
    工具
    ============================================================ */
 
@@ -579,7 +797,7 @@ function isVideoUrl(url){
 
 function buildDeviceOptions(){
   const list = DEVICES.filter(d => d.os === state.os);
-  deviceSelect.innerHTML = list.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+  deviceSelect.innerHTML = list.map(d => `<option value="${d.id}">${t(d.name)}</option>`).join('');
   deviceSelect.value = state.deviceId;
 }
 
@@ -647,7 +865,7 @@ function onShellError(){
   if (!d.shell || shellFailed.has(d.shell)) return;
   shellFailed.add(d.shell);
   applyDevice();
-  toast('外壳图加载失败，已回退到简化机身');
+  toast(t('外壳图加载失败，已回退到简化机身'));
 }
 
 function applyDevice(){
@@ -708,7 +926,7 @@ function applyDevice(){
   const rr = Number.isInteger(d.r) ? d.r : d.r.toFixed(2).replace(/\.?0+$/, '');
   const unit = d.os === 'ios' ? 'pt' : 'dp';
   if (d.generic){
-    deviceMeta.textContent = `${d.inch}″ · ${d.w} × ${d.h} ${unit} · R${rr} · 通用基准`;
+    deviceMeta.textContent = `${d.inch}″ · ${d.w} × ${d.h} ${unit} · R${rr} · ${t('通用基准')}`;
   } else {
     deviceMeta.textContent = `${d.inch}″ · ${d.w} × ${d.h} ${unit} · R${rr} · ${d.mm[0].toFixed(1)} × ${d.mm[1].toFixed(1)} mm`;
   }
@@ -716,15 +934,15 @@ function applyDevice(){
 
 /** 机身配色圆点（只在外壳机型出现） */
 function buildShellColors(sh){
-  shellColorName.textContent = sh.color.name;
+  shellColorName.textContent = t(sh.color.name);
   shellColorsEl.innerHTML = sh.s.colors.map(c => `
     <button class="color-dot${c.id === sh.color.id ? ' on' : ''}" data-color="${c.id}"
-            title="${c.name}" aria-label="${c.name}" style="--c:${c.dot}"></button>`).join('');
+            title="${t(c.name)}" aria-label="${t(c.name)}" style="--c:${c.dot}"></button>`).join('');
 }
 
 function applyCutout(){
   cutoutEl.dataset.cutout = state.cutout;
-  cutoutLabel.textContent = CUTOUT_LABEL[state.cutout] || '—';
+  cutoutLabel.textContent = t(CUTOUT_LABEL[state.cutout]) || '—';
   setSeg(cutoutSeg, Math.max(0, CUTOUTS.indexOf(state.cutout)), 4);
 
   // 状态栏垂直位置按开孔类型对齐（灵动岛 54pt / 刘海 47pt 状态栏）；外壳机型可单独指定
@@ -824,11 +1042,11 @@ function applyMedia(){
   mediaEl.classList.toggle('is-empty', m.kind === 'none');
 
   if (m.kind === 'none'){
-    mediaEl.innerHTML = '<div class="ph">拖入图片或视频</div>';
+    mediaEl.innerHTML = `<div class="ph">${t('拖入图片或视频')}</div>`;
     syncTone(null);
     currentVideo = null;
     videoTools.hidden = true;
-    mediaName.textContent = '未设置';
+    mediaName.textContent = t('未设置');
     markPreset(null);
     return;
   }
@@ -836,7 +1054,7 @@ function applyMedia(){
   const src = m.kind === 'preset' ? wallpaperSrc(m.presetId) : m.src;
   const hasSources = m.kind === 'video' && Array.isArray(m.sources) && m.sources.length > 0;
   if (!src && !hasSources){
-    mediaEl.innerHTML = '<div class="ph">壁纸不可用</div>';
+    mediaEl.innerHTML = `<div class="ph">${t('壁纸不可用')}</div>`;
     syncTone(null);
     currentVideo = null;
     videoTools.hidden = true;
@@ -867,8 +1085,8 @@ function applyMedia(){
     v.style.objectFit = state.fit;
     mediaEl.appendChild(v);
     currentVideo = v;
-    v.addEventListener('play', () => { if (currentVideo === v) videoToggle.textContent = '暂停视频'; });
-    v.addEventListener('pause', () => { if (currentVideo === v) videoToggle.textContent = '播放视频'; });
+    v.addEventListener('play', () => { if (currentVideo === v) videoToggle.textContent = t('暂停视频'); });
+    v.addEventListener('pause', () => { if (currentVideo === v) videoToggle.textContent = t('播放视频'); });
     const sampleVideoTone = () => { if (currentVideo === v) syncTone(v); };
     if ('requestVideoFrameCallback' in v){
       v.requestVideoFrameCallback(sampleVideoTone);
@@ -877,7 +1095,7 @@ function applyMedia(){
     }
     v.play().catch(() => {});
     videoTools.hidden = false;
-    videoToggle.textContent = '暂停视频';
+    videoToggle.textContent = t('暂停视频');
   } else {
     const img = document.createElement('img');
     img.className = 'wp';
@@ -890,7 +1108,7 @@ function applyMedia(){
     videoTools.hidden = true;
   }
 
-  mediaName.textContent = m.name || '自定义';
+  mediaName.textContent = t(m.name) || t('自定义');
   markPreset(m.kind === 'preset' ? m.presetId : (m.name === '动态壁纸示例' ? '__video' : null));
 }
 
@@ -912,7 +1130,7 @@ function applyFile(file){
   const isImage = file.type.startsWith('image/');
   const isVideo = file.type.startsWith('video/');
   if (!isImage && !isVideo){
-    toast('仅支持图片或视频文件');
+    toast(t('仅支持图片或视频文件'));
     return;
   }
   releaseMediaURL();
@@ -920,21 +1138,21 @@ function applyFile(file){
   state.media = { kind: isVideo ? 'video' : 'image', src: mediaURL, name: file.name };
   applyMedia();
   save();
-  toast(isVideo ? '视频已应用' : '图片已应用');
+  toast(t(isVideo ? '视频已应用' : '图片已应用'));
 }
 
 function applyUrl(){
   const url = urlInput.value.trim();
   if (!url){ urlInput.focus(); return; }
   if (!/^(https?:|data:|blob:)/i.test(url)){
-    toast('请输入 http(s) 或 data 链接');
+    toast(t('请输入 http(s) 或 data 链接'));
     return;
   }
   releaseMediaURL();
   state.media = { kind: isVideoUrl(url) ? 'video' : 'image', src: url, name: '来自链接' };
   applyMedia();
   save();
-  toast('壁纸已应用');
+  toast(t('壁纸已应用'));
 }
 
 /* ============================================================
@@ -1513,12 +1731,12 @@ async function exportImage(){
     drawScene(g, vp, layer);
     const blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('画布导出失败')), 'image/png'));
     downloadBlob(blob, `wallpaper-scene-${d.id}-${c.width}x${c.height}.png`);
-    toast(`已导出 ${c.width} × ${c.height} PNG`);
+    toast(t('已导出 {w} × {h} PNG', { w: c.width, h: c.height }));
   } catch(err){
     console.error(err);
     toast(err && err.name === 'SecurityError'
-      ? '跨域素材无法导出，请改用本地上传'
-      : '导出失败：' + (err.message || '未知错误'));
+      ? t('跨域素材无法导出，请改用本地上传')
+      : t('导出失败：{msg}', { msg: err.message || t('未知错误') }));
   } finally {
     btn.classList.remove('busy');
   }
@@ -1526,8 +1744,8 @@ async function exportImage(){
 
 async function exportVideo(){
   const v = mediaEl.querySelector('video');
-  if (!v){ toast('视频导出需要先选择视频壁纸'); return; }
-  if (typeof MediaRecorder === 'undefined'){ toast('当前浏览器不支持视频录制'); return; }
+  if (!v){ toast(t('视频导出需要先选择视频壁纸')); return; }
+  if (typeof MediaRecorder === 'undefined'){ toast(t('当前浏览器不支持视频录制')); return; }
   const btn = $('exportVid');
   if (btn.classList.contains('busy')) return;
   btn.classList.add('busy');
@@ -1573,10 +1791,10 @@ async function exportVideo(){
     const blob = new Blob(chunks, { type: mime || 'video/webm' });
     const ext = /mp4/.test(mime) ? 'mp4' : 'webm';
     downloadBlob(blob, `wallpaper-scene-${d.id}-${c.width}x${c.height}-${Math.round(durMs / 1000)}s.${ext}`);
-    toast(`已导出 ${Math.round(durMs / 1000)} 秒视频`);
+    toast(t('已导出 {sec} 秒视频', { sec: Math.round(durMs / 1000) }));
   } catch(err){
     console.error(err);
-    toast('视频导出失败：' + (err.message || '未知错误'));
+    toast(t('视频导出失败：{msg}', { msg: err.message || t('未知错误') }));
   } finally {
     btn.classList.remove('busy');
     stream.getTracks().forEach(t => t.stop());
@@ -1589,8 +1807,14 @@ function tickClock(){
   const hh = String(now.getHours()).padStart(2, '0');
   const mm = String(now.getMinutes()).padStart(2, '0');
   lockTime.textContent = hh + ':' + mm;
-  const wd = ['日','一','二','三','四','五','六'][now.getDay()];
-  lockDate.textContent = `${now.getMonth() + 1}月${now.getDate()}日 星期${wd}`;
+  if (LANG === 'en'){
+    const wdEn = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][now.getDay()];
+    const monEn = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][now.getMonth()];
+    lockDate.textContent = `${wdEn}, ${monEn} ${now.getDate()}`;
+  } else {
+    const wd = ['日','一','二','三','四','五','六'][now.getDay()];
+    lockDate.textContent = `${now.getMonth() + 1}月${now.getDate()}日 星期${wd}`;
+  }
   const sbt = document.getElementById('sbTime');
   if (sbt) sbt.textContent = hh + ':' + mm;   // 安卓状态栏左上角时间
 }
@@ -1606,12 +1830,12 @@ function buildPresets(){
     b.type = 'button';
     b.className = 'preset';
     b.dataset.id = w.id;
-    b.title = w.name;
+    b.title = t(w.name);
     b.style.backgroundImage = `url("${wallpaperThumb(w.id)}")`;
-    b.innerHTML = `<span class="pl">${w.name}</span>`;
+    b.innerHTML = `<span class="pl">${t(w.name)}</span>`;
     b.addEventListener('click', () => {
       setMedia({ kind:'preset', presetId:w.id, name:w.name });
-      toast('壁纸：' + w.name);
+      toast(t('壁纸：{name}', { name: t(w.name) }));
     });
     presetsEl.appendChild(b);
   });
@@ -1620,14 +1844,14 @@ function buildPresets(){
   v.type = 'button';
   v.className = 'preset preset-video';
   v.dataset.id = '__video';
-  v.title = '动态壁纸示例（6s 循环）';
-  v.innerHTML = '<span class="pv-play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8 10 6l-7 4.2V1.8Z" fill="currentColor"/></svg></span><span class="pl">视频</span>';
+  v.title = t('动态壁纸示例（6s 循环）');
+  v.innerHTML = `<span class="pv-play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8 10 6l-7 4.2V1.8Z" fill="currentColor"/></svg></span><span class="pl">${t('视频')}</span>`;
   v.addEventListener('click', () => {
     releaseMediaURL();
     state.media = { kind:'video', sources:['assets/demo-loop.webm','assets/demo-loop.mp4'], name:'动态壁纸示例' };
     applyMedia();
     save();
-    toast('动态壁纸已应用 · 静音循环');
+    toast(t('动态壁纸已应用 · 静音循环'));
   });
   presetsEl.appendChild(v);
 }
@@ -1640,7 +1864,7 @@ function buildSwatches(){
     b.type = 'button';
     b.className = 'swatch color';
     b.dataset.id = p.id;
-    b.title = p.name;
+    b.title = t(p.name);
     b.style.background = envCSS(p);
     b.addEventListener('click', () => {
       if (envURL){ URL.revokeObjectURL(envURL); envURL = null; }
@@ -1673,6 +1897,7 @@ function save(){
       gloss: state.gloss,
       glass: state.glass,
       loop: state.loop,
+      lang: state.lang,
       theme: state.theme,
       shellColors: state.shellColors
     };
@@ -1707,6 +1932,7 @@ function load(){
     if (typeof s.gloss === 'boolean') state.gloss = s.gloss;
     if (typeof s.glass === 'number') state.glass = Math.min(100, Math.max(0, s.glass));
     if (typeof s.loop === 'boolean') state.loop = s.loop;
+    if (s.lang === 'en' || s.lang === 'zh') state.lang = s.lang;
     if (s.theme === 'light' || s.theme === 'dark') state.theme = s.theme;
     if (s.shellColors && typeof s.shellColors === 'object') state.shellColors = s.shellColors;
   } catch(e){ /* 忽略损坏的存储 */ }
@@ -1743,6 +1969,9 @@ function bind(){
     save();
   });
 
+  const langBtn = document.getElementById('langBtn');
+  if (langBtn) langBtn.addEventListener('click', () => applyLang(LANG === 'en' ? 'zh' : 'en', true));
+
   shellColorsEl.addEventListener('click', (e) => {
     const btn = e.target.closest('.color-dot');
     const d = getDevice();
@@ -1778,10 +2007,10 @@ function bind(){
     if (!currentVideo) return;
     if (currentVideo.paused){
       currentVideo.play().catch(() => {});
-      videoToggle.textContent = '暂停视频';
+      videoToggle.textContent = t('暂停视频');
     } else {
       currentVideo.pause();
-      videoToggle.textContent = '播放视频';
+      videoToggle.textContent = t('播放视频');
     }
   });
 
@@ -1803,7 +2032,7 @@ function bind(){
   if (clearBtn) clearBtn.addEventListener('click', () => {
     releaseMediaURL();
     setMedia({ kind:'none', src:null, name:null });
-    toast('已清除壁纸');
+    toast(t('已清除壁纸'));
   });
 
   /* --- 环境 --- */
@@ -1817,7 +2046,7 @@ function bind(){
     state.env.src = envURL;
     applyEnv();
     save();
-    toast('背景图已应用');
+    toast(t('背景图已应用'));
     envFile.value = '';
   });
 
@@ -1865,7 +2094,7 @@ function bind(){
     applyAll();
     setSeg(osSeg, 0, 2);
     fitNow();
-    toast('已恢复默认');
+    toast(t('已恢复默认'));
   });
 
   /* --- 拖放 --- */
@@ -1909,7 +2138,7 @@ function bind(){
     for (const it of items){
       if (it.type.startsWith('image/')){
         const f = it.getAsFile();
-        if (f){ e.preventDefault(); applyFile(f); toast('已粘贴剪贴板图片'); }
+        if (f){ e.preventDefault(); applyFile(f); toast(t('已粘贴剪贴板图片')); }
         return;
       }
     }
@@ -1948,7 +2177,7 @@ function bind(){
 function applyTheme(){
   const light = state.theme === 'light';
   document.documentElement.dataset.theme = light ? 'light' : 'dark';
-  const label = light ? '切换为深色主题（快捷键 T）' : '切换为浅色主题（快捷键 T）';
+  const label = t(light ? '切换为深色主题（快捷键 T）' : '切换为浅色主题（快捷键 T）');
   themeBtn.title = label;
   themeBtn.setAttribute('aria-label', label);
   themeBtn.setAttribute('aria-pressed', light ? 'true' : 'false');
@@ -1998,6 +2227,8 @@ function init(){
   buildPresets();
   buildSwatches();
   applyAll();
+
+  applyLang(state.lang, false);
 
   scaler.classList.add('no-anim');
   tickClock();

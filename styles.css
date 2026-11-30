@@ -65,6 +65,19 @@ svg{display:block}
 .ebtn:active{transform:translateY(1px)}
 .ebtn.busy{color:var(--accent);pointer-events:none}
 
+/* 语言切换按钮 */
+.lang-btn{
+  margin-left:-4px;height:30px;min-width:38px;padding:0 9px;flex:0 0 auto;
+  border-radius:9px;display:grid;place-items:center;
+  font-size:11px;font-weight:600;letter-spacing:.04em;
+  color:#c6cad1;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.05);
+  transition:color .18s ease,background .18s ease,border-color .18s ease;
+}
+.lang-btn:hover{color:#fff;background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.2)}
+html[data-theme="light"] .lang-btn{color:#3f444b;border-color:rgba(0,0,0,.1);background:rgba(0,0,0,.04)}
+html[data-theme="light"] .lang-btn:hover{color:#111;background:rgba(0,0,0,.07);border-color:rgba(0,0,0,.18)}
+@media (max-width:860px){.lang-btn{height:28px;min-width:34px;font-size:10.5px}}
+
 /* 主题切换按钮（标题栏最右） */
 .theme-btn{
   margin-left:-6px;width:34px;height:30px;flex:0 0 auto;border-radius:9px;
@@ -808,11 +821,13 @@ kbd{
     padding:8px 14px;gap:8px 12px;
     padding-top:calc(8px + env(safe-area-inset-top));
   }
-  .brand{order:1}
-  .theme-btn{order:2;margin-left:auto}
-  .export-bar{order:3;display:flex;flex:1 1 0;min-width:200px;margin-left:0}
+  /* 第 1 行：品牌 + 语言 + 主题；第 2 行：导出 + 缩放 */
+  .brand{order:1;flex:1 1 auto;min-width:0}
+  .lang-btn{order:2;margin-left:0}
+  .theme-btn{order:3;margin-left:0}
+  .export-bar{order:4;display:flex;flex:1 1 0;min-width:200px;margin-left:0}
   .export-bar .ebtn{flex:1 1 0;text-align:center;padding:7px 10px;font-size:12px}
-  .zoom-bar{order:4;flex:0 0 auto;margin-left:0;gap:8px}
+  .zoom-bar{order:5;flex:0 0 auto;margin-left:0;gap:8px}
   .zoom-btns .zbtn{padding:6px 10px}
   .stage{flex-direction:column;overflow:visible}
   .viewport{order:-1;flex:0 0 auto;height:52vh;min-height:340px}
@@ -1009,3 +1024,11 @@ html[data-theme="light"] .viewport::after{
   .guide{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc(18px + env(safe-area-inset-right))}
   .panel-scroll{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 }
+
+/* 英文界面：预设名比中文长，缩小字号并去掉字距，避免被省略号截断 */
+html[lang="en"] .preset .pl{font-size:7px;letter-spacing:0;padding:4px 2px 3px}
+
+/* 英文 label 比中文长：给滑块行加宽列，避免压住滑杆 */
+html[lang="en"] .slider-row{grid-template-columns:64px 1fr 40px}
+html[lang="en"] .glass-row{grid-template-columns:56px 1fr 28px}
+html[lang="en"] .slider-row > span{letter-spacing:.02em}
