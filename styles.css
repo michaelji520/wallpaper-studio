@@ -129,14 +129,19 @@ html[data-theme="light"] .theme-btn .ic-moon{display:block}
 
 .canvas-area{
   position:absolute;inset:0;z-index:2;
-  display:grid;place-items:center;
+  display:flex;overflow:auto;overscroll-behavior:contain;
   padding:72px 40px;
+  scrollbar-width:thin;
 }
+/* 尺寸由 JS 按「缩放后大小」设置；margin:auto 让内容小于容器时居中、
+   超出时贴边并正常滚动（flex 居中 + 溢出的经典解法） */
+.scaler-wrap{position:relative;margin:auto;flex:0 0 auto}
 
 .scaler{
-  position:absolute;left:50%;top:50%;
-  transform:translate(-50%,-50%) scale(.8);
-  transform-origin:center center;
+  position:static;
+  width:max-content;      /* 显式 max-content：否则父级 fit-content 会让它塌成 0 宽 */
+  transform:scale(.8);
+  transform-origin:0 0;
   transition:transform .2s cubic-bezier(.33,0,.2,1);
   filter:
     drop-shadow(0 2px 3px rgba(0,0,0,.5))

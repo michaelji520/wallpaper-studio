@@ -930,6 +930,7 @@ function applyDevice(){
   } else {
     deviceMeta.textContent = `${d.inch}″ · ${d.w} × ${d.h} ${unit} · R${rr} · ${d.mm[0].toFixed(1)} × ${d.mm[1].toFixed(1)} mm`;
   }
+  syncScalerBox(state.zoom);
 }
 
 /** 机身配色圆点（只在外壳机型出现） */
@@ -963,10 +964,20 @@ function computeFit(){
   return Math.min(availW / devW, availH / devH, 1);
 }
 
+function syncScalerBox(z){
+  // transform 不改变布局尺寸，外层容器必须按「缩放后」的尺寸撑开，
+  // 否则 1:1 时内容超出画布区也不会出现滚动条
+  const w = scaler.offsetWidth, h = scaler.offsetHeight;
+  if (!w || !h) return;
+  scalerWrap.style.width = (w * z) + 'px';
+  scalerWrap.style.height = (h * z) + 'px';
+}
+
 function setZoom(z, fitMode){
   state.zoom = z;
   state.fitMode = !!fitMode;
-  scaler.style.transform = `translate(-50%, -50%) scale(${z})`;
+  scaler.style.transform = `scale(${z})`;
+  syncScalerBox(z);
   const pct = Math.round(z * 100) + '%';
   zoomOut.textContent = pct;
   zoomRange.value = String(Math.round(z * 100));
