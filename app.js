@@ -56,6 +56,19 @@ const SHELLS = {
   }
 };
 
+/* Android 机型追加参数
+ * w/h ：系统默认显示大小下的 dp（物理分辨率 ÷ 默认 densityDpi/160，向下取整）。
+ * pad ：机身外沿到屏幕边缘，由「(机身宽 − 屏幕物理宽) / 2」换算成 dp。
+ * punch：[直径, 顶部距] 都是屏宽的比例，数值来自设计稿实测：
+ *        Figma「Google Pixel 10 Pro Free Mockups」的 Pixel 10 Pro 画板（node 846:10117）
+ *        里 Display Screen = 879 × 1962、cornerRadius = 120，
+ *        Front-facing Camera = 64 × 64、距屏幕顶 37.5、水平居中。
+ *        → punch = [64/879, 37.5/879] = [.0728, .0427]，r = w × 120/879 = w × .1365。
+ *        该模板每个机型是同一套组件等比复制，故其余 Pixel 沿用同一组比例。
+ * punchX：挖孔横向偏移（屏宽比例，正值向右）。仅折叠屏内屏用得到——前摄在右上角，
+ *        且内屏是另一套物理口径（约 4.9mm），不套用上面的大屏比例。
+ * sb ：状态栏高度（dp）。Pixel 全系统一 28。
+ */
 const DEVICES = [
   { id:'ip18pm', os:'ios', name:'iPhone 18 Pro Max', inch:6.9,  w:440, h:956,  r:62,    pad:15.5, cutout:'island', islandK:0.80, mm:[78.0,163.4], shell:'ip18pm', sbTop:27, sbRight:28 },
   { id:'ip18p',  os:'ios', name:'iPhone 18 Pro',     inch:6.3,  w:402, h:874,  r:62,    pad:16.1, cutout:'island', islandK:0.80, mm:[71.9,150.0], shell:'ip18p', sbTop:26, sbRight:26 },
@@ -64,12 +77,45 @@ const DEVICES = [
   { id:'ip17pm', os:'ios', name:'iPhone 17 Pro Max', inch:6.9,  w:440, h:956,  r:62,    pad:15.5, cutout:'island', mm:[78.0,163.4] },
   { id:'ip16p',  os:'ios', name:'iPhone 16 Pro',     inch:6.3,  w:402, h:874,  r:62,    pad:14.9, cutout:'island', mm:[71.5,149.6] },
   { id:'ip14',   os:'ios', name:'iPhone 14',         inch:6.1,  w:390, h:844,  r:47.33, pad:20.8, cutout:'notch',  mm:[71.5,146.7] },
+  /* ---- Pixel 7 ---- */
+  { id:'p7', os:'android', name:'Pixel 7', inch:6.3, w:411, h:914, r:56, pad:23.6, cutout:'punch', mm:[73.2,155.6],
+    sb:28, punch:[.0728,.0427], clock:{ align:'left', size:.238, weight:400 } },
+  { id:'p7p', os:'android', name:'Pixel 7 Pro', inch:6.7, w:411, h:891, r:56, pad:15.2, cutout:'punch', mm:[76.6,162.9],
+    sb:28, punch:[.0728,.0427], clock:{ align:'left', size:.238, weight:400 } },
+  { id:'p7a', os:'android', name:'Pixel 7a', inch:6.1, w:411, h:914, r:56, pad:30.1, cutout:'punch', mm:[72.9,152.4],
+    sb:28, punch:[.0728,.0427], clock:{ align:'left', size:.238, weight:400 } },
+  /* ---- Pixel 8 ---- */
+  { id:'p8', os:'android', name:'Pixel 8', inch:6.2, w:411, h:914, r:56, pad:19.6, cutout:'punch', mm:[70.8,150.5],
+    sb:28, punch:[.0728,.0427], clock:{ align:'left', size:.238, weight:400 } },
+  { id:'p8p', os:'android', name:'Pixel 8 Pro', inch:6.7, w:448, h:997, r:61, pad:21.7, cutout:'punch', mm:[76.5,162.6],
+    sb:28, punch:[.0728,.0427], clock:{ align:'left', size:.238, weight:400 } },
+  { id:'p8a', os:'android', name:'Pixel 8a', inch:6.1, w:411, h:914, r:56, pad:29.5, cutout:'punch', mm:[72.7,157.0],
+    sb:28, punch:[.0728,.0427], clock:{ align:'left', size:.238, weight:400 } },
+  /* ---- Pixel 9 ---- */
+  { id:'p9', os:'android', name:'Pixel 9', inch:6.3, w:411, h:923, r:56, pad:21.7, cutout:'punch', mm:[72.0,152.8],
+    sb:28, punch:[.0728,.0427], clock:{ align:'left', size:.238, weight:400 } },
+  { id:'p9p', os:'android', name:'Pixel 9 Pro', inch:6.3, w:427, h:952, r:58, pad:21.2, cutout:'punch', mm:[72.0,152.8],
+    sb:28, punch:[.0728,.0427], clock:{ align:'left', size:.238, weight:400 } },
+  { id:'p9pxl', os:'android', name:'Pixel 9 Pro XL', inch:6.8, w:448, h:997, r:61, pad:18.4, cutout:'punch', mm:[76.6,162.8],
+    sb:28, punch:[.0728,.0427], clock:{ align:'left', size:.238, weight:400 } },
+  { id:'p9a', os:'android', name:'Pixel 9a', inch:6.3, w:411, h:923, r:56, pad:25.8, cutout:'punch', mm:[73.3,154.7],
+    sb:28, punch:[.0728,.0427], clock:{ align:'left', size:.238, weight:400 } },
+  /* ---- Pixel 10 ---- */
+  { id:'p10', os:'android', name:'Pixel 10', inch:6.3, w:411, h:923, r:56, pad:21.7, cutout:'punch', mm:[72.0,152.8],
+    sb:28, punch:[.0728,.0427], clock:{ align:'left', size:.238, weight:400 } },
+  { id:'p10p', os:'android', name:'Pixel 10 Pro', inch:6.3, w:427, h:952, r:58, pad:21.4, cutout:'punch', mm:[72.0,152.8],
+    sb:28, punch:[.0728,.0427], clock:{ align:'left', size:.238, weight:400 } },
+  { id:'p10pxl', os:'android', name:'Pixel 10 Pro XL', inch:6.8, w:448, h:997, r:61, pad:18.4, cutout:'punch', mm:[76.6,162.8],
+    sb:28, punch:[.0728,.0427], clock:{ align:'left', size:.238, weight:400 } },
+  { id:'p10pf-out', os:'android', name:'Pixel 10 Pro Fold · 外屏', inch:6.4, w:411, h:901, r:56, pad:26.6, cutout:'punch', mm:[76.3,155.2],
+    sb:28, punch:[.0728,.0427], clock:{ align:'left', size:.238, weight:400 } },
+  /* 内屏 2076×2152（8.0″，373 PPI，默认 density 2.5）→ 830×861 dp；前摄在右上角，物理口径单独算 */
+  { id:'p10pf-in', os:'android', name:'Pixel 10 Pro Fold · 内屏', inch:8.0, w:830, h:861, r:57, pad:27.4, cutout:'punch', mm:[150.4,155.2],
+    sb:28, punch:[.0326,.0144], punchX:.30, clock:{ align:'left', size:.130, weight:400 } },
   { id:'mi15u',  os:'android', name:'小米 15 Ultra',    inch:6.73, w:411, h:914,  r:56, pad:15.1, cutout:'punch', mm:[75.3,161.3],
     sb:24, punch:[.052,.026], clock:{ align:'center', size:.185, weight:500 } },
   { id:'s25u',   os:'android', name:'Galaxy S25 Ultra', inch:6.9,  w:360, h:780,  r:52, pad:10.3, cutout:'punch', mm:[77.6,162.8],
     sb:24, punch:[.059,.026], clock:{ align:'center', size:.178, weight:500 } },
-  { id:'p9p',    os:'android', name:'Pixel 9 Pro',      inch:6.3,  w:427, h:952,  r:52, pad:21.2, cutout:'punch', mm:[72.0,152.8],
-    sb:28, punch:[.068,.030], clock:{ align:'left', size:.238, weight:400 } },
   { id:'agen',   os:'android', name:'Android 通用 · 水滴示例', inch:6.5, w:360, h:780, r:44, pad:15.1, cutout:'waterdrop', mm:[74.9,166.0],
     sb:24, punch:[.058,.024], clock:{ align:'center', size:.175, weight:500 }, generic:true }
 ];
@@ -560,6 +606,8 @@ const I18N_EN = {
   /* 机型 */
   'iPhone Duo · 外屏': 'iPhone Duo · Cover',
   'iPhone Duo · 内屏': 'iPhone Duo · Main',
+  'Pixel 10 Pro Fold · 外屏': 'Pixel 10 Pro Fold · Cover',
+  'Pixel 10 Pro Fold · 内屏': 'Pixel 10 Pro Fold · Main',
   '小米 15 Ultra': 'Xiaomi 15 Ultra',
   'Android 通用 · 水滴示例': 'Android · waterdrop sample',
   '通用基准': 'generic baseline',
@@ -883,6 +931,8 @@ function applyDevice(){
   device.style.setProperty('--sb-h', (d.sb || 24) + 'px');
   device.style.setProperty('--punch-d', (d.w * pk[0]) + 'px');
   device.style.setProperty('--punch-t', (d.w * pk[1]) + 'px');
+  // 折叠屏内屏前摄偏右上角，非 0 时才偏移（其余机型保持居中）
+  device.style.setProperty('--punch-x', (d.w * (d.punchX || 0)) + 'px');
   const ck = d.clock || { align:'center', size:.17, weight:500 };
   device.style.setProperty('--clock-size', (d.w * ck.size) + 'px');
   device.style.setProperty('--clock-weight', ck.weight);
@@ -925,10 +975,15 @@ function applyDevice(){
 
   const rr = Number.isInteger(d.r) ? d.r : d.r.toFixed(2).replace(/\.?0+$/, '');
   const unit = d.os === 'ios' ? 'pt' : 'dp';
+  // 挖孔读数：直径按屏宽比例换算，物理值用「机身宽 × 比例」反推（与建模口径一致），方便直接和设计稿对数值
+  const pk2 = d.punch || [.042, .06];
+  const punchInfo = d.cutout === 'punch' && !d.shell
+    ? ` · 挖孔 ⌀${(d.w * pk2[0]).toFixed(1)} ${unit} / ${(d.mm[0] * pk2[0]).toFixed(2)} mm`
+    : '';
   if (d.generic){
     deviceMeta.textContent = `${d.inch}″ · ${d.w} × ${d.h} ${unit} · R${rr} · ${t('通用基准')}`;
   } else {
-    deviceMeta.textContent = `${d.inch}″ · ${d.w} × ${d.h} ${unit} · R${rr} · ${d.mm[0].toFixed(1)} × ${d.mm[1].toFixed(1)} mm`;
+    deviceMeta.textContent = `${d.inch}″ · ${d.w} × ${d.h} ${unit} · R${rr} · ${d.mm[0].toFixed(1)} × ${d.mm[1].toFixed(1)} mm${punchInfo}`;
   }
   syncScalerBox(state.zoom);
 }

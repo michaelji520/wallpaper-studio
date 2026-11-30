@@ -1,6 +1,6 @@
 /* 壁纸预览台 Service Worker：HTML 走网络优先，静态资源走 stale-while-revalidate
    目的是「首次打开过之后，断网/弱网刷新也能用」——与页面 FAQ 的说法保持一致。 */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const HTML_CACHE = 'ws-html-' + VERSION;
 const ASSET_CACHE = 'ws-asset-' + VERSION;
 

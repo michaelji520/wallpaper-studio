@@ -291,6 +291,8 @@ html[data-theme="light"] .theme-btn .ic-moon{display:block}
   background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2060%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2C0%20H100%20V10%20A50%2C50%200%200%201%200%2C10%20Z%22%20fill%3D%22%23000%22%2F%3E%3C%2Fsvg%3E") center top / 100% 100% no-repeat;
 }
 .cutout[data-cutout=punch]{
+  /* --punch-x：横向偏移，折叠屏内屏前摄不在中线上时用；默认 0 即居中 */
+  left:calc(50% + var(--punch-x, 0px));
   top:var(--punch-t, calc(var(--dw) * .06));
   width:var(--punch-d, calc(var(--dw) * .042));height:var(--punch-d, calc(var(--dw) * .042));
   border-radius:50%;
