@@ -909,9 +909,17 @@ function bodySize(d){
 }
 
 function onShellError(){
-  const d = getDevice();
-  if (!d.shell || shellFailed.has(d.shell)) return;
-  shellFailed.add(d.shell);
+  // 没有 src 的 <img> 同样满足 complete=true 且 naturalWidth=0，不能当加载失败。
+  // 首屏存档是安卓机型时，引导脚本不会预置外壳图（__shellSrc 为空），
+  // 而 bind() 早于 load()，此时 getDevice() 还是默认的 iPhone ——
+  // 以前这里会误报「外壳图加载失败」，还把 ip18pm 记进 shellFailed，害得切回 iOS 也没外壳。
+  const src = shellFrame.getAttribute('src');
+  if (!src) return;
+  // 用文件名反查是哪套外壳（assets/shells/<shell>-<color>.webp），
+  // 避免「当前机型」和「正在加载的图」不是同一台时记错对象
+  const key = (src.match(/assets\/shells\/(.+)-[^-]+\.webp(?:[?#]|$)/) || [])[1];
+  if (!key || !SHELLS[key] || shellFailed.has(key)) return;
+  shellFailed.add(key);
   applyDevice();
   toast(t('外壳图加载失败，已回退到简化机身'));
 }
@@ -2011,8 +2019,8 @@ function load(){
 function bind(){
   // 外壳图加载失败 → 回退到程序化机身，避免出现破图标
   shellFrame.addEventListener('error', onShellError);
-  // 监听挂上之前就已经失败的（img 在 HTML 里带了默认 src）
-  if (shellFrame.complete && shellFrame.naturalWidth === 0) onShellError();
+  // 监听挂上之前就已经失败的（仅当 img 已经有 src 时才算；无 src 的空图由 onShellError 自己排除）
+  if (shellFrame.getAttribute('src') && shellFrame.complete && shellFrame.naturalWidth === 0) onShellError();
 
   /* --- 机型 --- */
   osSeg.addEventListener('click', (e) => {
