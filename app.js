@@ -309,6 +309,7 @@ const DEFAULT_STATE = {
   gloss:true,
   glass:60,        // 液态玻璃浓度 0(极清透)~100(全着色)
   loop:true,
+  exportRatio:'34', // 下载时内容区裁切比例：'34' = 3:4 竖幅（默认）| 'full' = 全部内容
   lang:'zh',
   theme:'light',   // 'dark' | 'light'（默认浅色）
   shellColors:{}   // shell key -> colorway id
@@ -358,6 +359,7 @@ const lockTime    = $('lockTime');
 const osSeg       = $('osSeg');
 const cutoutSeg   = $('cutoutSeg');
 const fitSeg      = $('fitSeg');
+const exportSeg   = $('exportSeg');
 const deviceSelect= $('deviceSelect');
 const deviceMeta  = $('deviceMeta');
 const cutoutLabel = $('cutoutLabel');
@@ -556,6 +558,11 @@ const I18N_EN = {
   '屏幕反光': 'Screen glare',
   '玻璃高光与暗角': 'Glass shine & vignette',
   '玻璃': 'Glass',
+  '导出': 'Export',
+  '导出比例': 'Export ratio',
+  '全部内容': 'Full frame',
+  '下载时把内容区居中裁切为 3:4 竖幅': 'Center-crop the content area to a 3:4 portrait on export',
+  '下载时保留内容区全部画面': 'Keep the whole content area on export',
   '松开以应用壁纸': 'Drop to apply',
   '视频': 'Video',
   '导出内容区 PNG（2560px 宽）': 'Export PNG (2560px wide)',
@@ -727,6 +734,7 @@ function applyLang(lang, persist){
   if (typeof buildSwatches === 'function') buildSwatches();
   if (typeof applyDevice === 'function') applyDevice();
   if (typeof applyMedia === 'function') applyMedia();
+  if (typeof applyExportRatio === 'function') applyExportRatio();
   if (typeof updateThemeButton === 'function') updateThemeButton();
   if (typeof tickClock === 'function') tickClock();
 
@@ -1259,11 +1267,21 @@ function applyFit(){
   if (v) v.style.objectFit = state.fit;
 }
 
+/** 导出比例：3:4 竖幅（默认，居中裁切）| 全部内容 */
+function applyExportRatio(){
+  const full = state.exportRatio === 'full';
+  setSeg(exportSeg, full ? 1 : 0, 2);
+  const label = $('exportRatioLabel');
+  if (label) label.textContent = full ? t('全部内容') : '3:4';
+}
+
 /* ============================================================
    导出：内容区（环境背景 + 整机）→ 2K 图片 / 视频
    ============================================================ */
 
 const EXPORT_W = 2560;
+// 下载时的内容区裁切比例：数值表示 宽/高；null 表示不裁切（全部内容）
+const EXPORT_RATIOS = { '34': 3 / 4, 'full': null };
 const svgCache = new Map();
 let envImage = null, envImageSrc = null;
 
@@ -1735,14 +1753,31 @@ function drawPhone(g, vp, layer){
   });
 }
 
+// 按当前「导出比例」返回内容区居中裁切后的矩形（CSS 坐标）；'full' 时即整个内容区
+function exportViewport(){
+  const r = viewportEl.getBoundingClientRect();
+  const ratio = EXPORT_RATIOS[state.exportRatio];
+  let w = r.width, h = r.height;
+  if (ratio){
+    if (w / h > ratio) w = h * ratio;   // 内容区偏宽 → 裁左右
+    else h = w / ratio;                 // 内容区偏高 → 裁上下
+  }
+  return {
+    left: r.left + (r.width - w) / 2,
+    top:  r.top  + (r.height - h) / 2,
+    width: w,
+    height: h
+  };
+}
+
 function stageCanvas(){
-  const vp = viewportEl.getBoundingClientRect();
+  const vp = exportViewport();
   const S = EXPORT_W / vp.width;
   const c = document.createElement('canvas');
   c.width = EXPORT_W;
   c.height = Math.round(vp.height * S);
   const g = c.getContext('2d');
-  g.setTransform(S, 0, 0, S, 0, 0);   // 之后一律用内容区的 CSS 坐标
+  g.setTransform(S, 0, 0, S, 0, 0);   // 之后一律用裁切后的内容区 CSS 坐标
   return { c, g, vp, S };
 }
 
@@ -1942,6 +1977,7 @@ function save(){
       gloss: state.gloss,
       glass: state.glass,
       loop: state.loop,
+      exportRatio: state.exportRatio,
       lang: state.lang,
       theme: state.theme,
       shellColors: state.shellColors
@@ -1977,6 +2013,7 @@ function load(){
     if (typeof s.gloss === 'boolean') state.gloss = s.gloss;
     if (typeof s.glass === 'number') state.glass = Math.min(100, Math.max(0, s.glass));
     if (typeof s.loop === 'boolean') state.loop = s.loop;
+    if (s.exportRatio === 'full' || s.exportRatio === '34') state.exportRatio = s.exportRatio;
     if (s.lang === 'en' || s.lang === 'zh') state.lang = s.lang;
     if (s.theme === 'light' || s.theme === 'dark') state.theme = s.theme;
     if (s.shellColors && typeof s.shellColors === 'object') state.shellColors = s.shellColors;
@@ -2070,6 +2107,15 @@ function bind(){
     if (!btn) return;
     state.fit = btn.dataset.fit;
     applyFit();
+    save();
+  });
+
+  /* --- 导出比例 --- */
+  exportSeg.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-ratio]');
+    if (!btn) return;
+    state.exportRatio = btn.dataset.ratio === 'full' ? 'full' : '34';
+    applyExportRatio();
     save();
   });
 
@@ -2261,6 +2307,7 @@ function applyAll(){
   applyFit();
   setSeg(osSeg, state.os === 'ios' ? 0 : 1, 2);
   setSeg(fitSeg, state.fit === 'contain' ? 1 : 0, 2);
+  applyExportRatio();
   loopToggle.checked = state.loop;
 }
 

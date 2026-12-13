@@ -193,7 +193,7 @@
           </div>
         </section>
 
-        <section class="sec last">
+        <section class="sec">
           <div class="sec-head"><b>显示</b><i>04 / DISPLAY</i></div>
 
           <label class="row">
@@ -210,6 +210,21 @@
             <span>玻璃</span>
             <input type="range" id="glassRange" min="0" max="100" step="5" value="60" aria-label="液态玻璃浓度" />
             <b id="glassVal">60</b>
+          </div>
+
+        </section>
+
+        <section class="sec last">
+          <div class="sec-head"><b>导出</b><i>05 / EXPORT</i></div>
+
+          <div class="label-row">
+            <span>导出比例</span>
+            <i id="exportRatioLabel">3:4</i>
+          </div>
+          <div class="seg small" id="exportSeg" style="--n:2;--i:0">
+            <span class="seg-thumb"></span>
+            <button data-ratio="34" class="on" title="下载时把内容区居中裁切为 3:4 竖幅">3:4</button>
+            <button data-ratio="full" title="下载时保留内容区全部画面">全部内容</button>
           </div>
 
         </section>
