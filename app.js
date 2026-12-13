@@ -360,6 +360,8 @@ const osSeg       = $('osSeg');
 const cutoutSeg   = $('cutoutSeg');
 const fitSeg      = $('fitSeg');
 const exportSeg   = $('exportSeg');
+const splitterEl  = $('splitter');
+const panelEl     = document.querySelector('.panel');
 const deviceSelect= $('deviceSelect');
 const deviceMeta  = $('deviceMeta');
 const cutoutLabel = $('cutoutLabel');
@@ -561,6 +563,8 @@ const I18N_EN = {
   '导出': 'Export',
   '导出比例': 'Export ratio',
   '全部内容': 'Full frame',
+  '拖动调整控制台宽度': 'Drag to resize the controls panel',
+  '拖动调整控制台宽度 · 双击复位': 'Drag to resize · double-click to reset',
   '下载时把内容区居中裁切为 3:4 竖幅': 'Center-crop the content area to a 3:4 portrait on export',
   '下载时保留内容区全部画面': 'Keep the whole content area on export',
   '松开以应用壁纸': 'Drop to apply',
@@ -1029,6 +1033,58 @@ function setZoom(z, fitMode){
 
 function fitNow(){
   setZoom(computeFit(), true);
+}
+
+/* ============================================================
+   布局：控制台宽度（可拖拽分隔条）
+   ============================================================ */
+
+const PANEL_W_KEY = 'wallpaper-studio.panel-w';
+const PANEL_W_MIN = 260;
+const PANEL_W_MAX = 560;
+const PANEL_W_DEFAULT = 336;
+let panelW = 0;              // 当前宽度（px），拖动 / 键盘都以它为基准
+let panelWCustom = false;    // 用户是否手动改过（没改过就交给 CSS 断点默认值）
+
+function panelWidthLimits(){
+  const stageW = stage.getBoundingClientRect().width || window.innerWidth;
+  // 内容区至少留 320px，别把预览区挤没
+  const max = Math.max(PANEL_W_MIN, Math.min(PANEL_W_MAX, Math.round(stageW - 320)));
+  return { min: PANEL_W_MIN, max };
+}
+
+function setPanelWidth(w, persist){
+  const { min, max } = panelWidthLimits();
+  const v = Math.round(Math.min(max, Math.max(min, w)));
+  document.documentElement.style.setProperty('--panel-w', v + 'px');
+  panelW = v;
+  if (persist) panelWCustom = true;
+  if (splitterEl) splitterEl.setAttribute('aria-valuenow', String(v));
+  if (persist){
+    try{ localStorage.setItem(PANEL_W_KEY, String(v)); }catch(e){}
+  }
+  return v;
+}
+
+function loadPanelWidth(){
+  let stored = NaN;
+  try{ stored = parseFloat(localStorage.getItem(PANEL_W_KEY) || ''); }catch(e){}
+  if (Number.isFinite(stored)){
+    panelWCustom = true;
+    setPanelWidth(stored, false);
+    return;
+  }
+  // 没手动调过：读取当前 CSS 断点给的默认宽度，只用于拖拽起点
+  panelW = Math.round((panelEl && panelEl.getBoundingClientRect().width) || PANEL_W_DEFAULT);
+  if (splitterEl) splitterEl.setAttribute('aria-valuenow', String(panelW));
+}
+
+function resetPanelWidth(){
+  document.documentElement.style.removeProperty('--panel-w');
+  try{ localStorage.removeItem(PANEL_W_KEY); }catch(e){}
+  panelWCustom = false;
+  panelW = Math.round((panelEl && panelEl.getBoundingClientRect().width) || PANEL_W_DEFAULT);
+  if (splitterEl) splitterEl.setAttribute('aria-valuenow', String(panelW));
 }
 
 /* ============================================================
@@ -2255,6 +2311,51 @@ function bind(){
     }
   });
 
+  /* --- 控制台宽度拖拽 --- */
+  if (splitterEl && panelEl){
+    let dragId = null, startX = 0, startW = 0;
+
+    const endDrag = (e) => {
+      if (dragId === null) return;
+      dragId = null;
+      splitterEl.classList.remove('dragging');
+      document.body.classList.remove('resizing');
+      try{ splitterEl.releasePointerCapture(e.pointerId); }catch(err){}
+      setPanelWidth(panelW, true);   // 松手才落盘
+    };
+
+    splitterEl.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragId = e.pointerId;
+      startX = e.clientX;
+      startW = panelEl.getBoundingClientRect().width;
+      try{ splitterEl.setPointerCapture(e.pointerId); }catch(err){}
+      splitterEl.classList.add('dragging');
+      document.body.classList.add('resizing');
+      e.preventDefault();
+    });
+
+    splitterEl.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== dragId) return;
+      setPanelWidth(startW + (e.clientX - startX), false);
+    });
+
+    splitterEl.addEventListener('pointerup', endDrag);
+    splitterEl.addEventListener('pointercancel', endDrag);
+    splitterEl.addEventListener('lostpointercapture', endDrag);
+    splitterEl.addEventListener('dblclick', resetPanelWidth);
+
+    splitterEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const step = e.shiftKey ? 48 : 12;   // Shift = 大步长
+      setPanelWidth(panelW + (e.key === 'ArrowLeft' ? -step : step), true);
+    });
+
+    // 窗口变窄时把自定义宽度收回可用范围
+    window.addEventListener('resize', () => { if (panelWCustom) setPanelWidth(panelW, false); });
+  }
+
   /* --- 自适应 --- */
   if (window.ResizeObserver){
     const ro = new ResizeObserver(() => { if (state.fitMode) fitNow(); });
@@ -2315,6 +2416,7 @@ function init(){
   bind();
   buildTextures();
   load();
+  loadPanelWidth();
   buildWallpapers();
   buildPresets();
   buildSwatches();

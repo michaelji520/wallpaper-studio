@@ -530,6 +530,36 @@ html[data-theme="light"] .theme-btn .ic-moon{display:block}
 }
 
 
+/* ---------- splitter ---------- */
+/* 控制台与内容区之间的拖拽条：只负责命中区与视觉分隔线，宽度由 --panel-w 控制 */
+.splitter{
+  position:relative;flex:0 0 7px;width:7px;z-index:16;
+  padding:0;border:0;background:transparent;cursor:col-resize;
+  touch-action:none;-webkit-tap-highlight-color:transparent;
+}
+.splitter::before{        /* 分隔线：平时就是普通 hairline，交互时高亮 */
+  content:'';position:absolute;top:0;bottom:0;left:50%;width:1px;
+  transform:translateX(-50%);
+  background:rgba(255,255,255,.07);
+  transition:background .16s ease,width .16s ease;
+}
+.splitter::after{         /* 居中抓手，hover 才显现 */
+  content:'';position:absolute;top:50%;left:50%;
+  width:2px;height:32px;border-radius:2px;transform:translate(-50%,-50%);
+  background:rgba(255,255,255,.22);
+  opacity:0;transition:opacity .16s ease;
+}
+.splitter:hover::before,
+.splitter:focus-visible::before,
+.splitter.dragging::before{background:var(--accent);width:2px}
+.splitter:hover::after,
+.splitter:focus-visible::after,
+.splitter.dragging::after{opacity:1}
+.splitter:focus-visible{outline:none}
+body.resizing,body.resizing *{cursor:col-resize !important;user-select:none !important}
+html[data-theme="light"] .splitter::before{background:rgba(0,0,0,.1)}
+html[data-theme="light"] .splitter::after{background:rgba(0,0,0,.24)}
+
 /* ---------- panel ---------- */
 .panel{
   position:relative;z-index:12;
@@ -537,7 +567,8 @@ html[data-theme="light"] .theme-btn .ic-moon{display:block}
   display:flex;flex-direction:column;
   height:100%;overflow:hidden;
   background:linear-gradient(180deg,#17181c 0%,#0c0d10 100%);
-  border-right:1px solid rgba(255,255,255,.07);
+  /* 右边界交给 .splitter 的分隔线，避免出现双线 */
+  border-right:none;
   box-shadow:18px 0 48px -34px rgba(0,0,0,.95);
 }
 .panel-head{
@@ -835,6 +866,7 @@ kbd{
   .zoom-bar{order:5;flex:0 0 auto;margin-left:0;gap:8px}
   .zoom-btns .zbtn{padding:6px 10px}
   .stage{flex-direction:column;overflow:visible}
+  .splitter{display:none}   /* 手机上改成上下布局，不需要左右拖拽 */
   .viewport{order:-1;flex:0 0 auto;height:52vh;min-height:340px}
   .canvas-area{padding:26px 16px}
   .panel{flex:1 1 auto;width:auto;height:auto;border-right:none;border-top:1px solid rgba(255,255,255,.07);box-shadow:none}
