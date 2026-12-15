@@ -130,7 +130,7 @@ html[data-theme="light"] .theme-btn .ic-moon{display:block}
 .canvas-area{
   position:absolute;inset:0;z-index:2;
   display:flex;overflow:auto;overscroll-behavior:contain;
-  padding:72px 40px;
+  padding:40px;   /* 上下留白收紧，适应模式下机身更贴近上下边界 */
   scrollbar-width:thin;
 }
 /* 尺寸由 JS 按「缩放后大小」设置；margin:auto 让内容小于容器时居中、
@@ -841,7 +841,7 @@ kbd{
 @media (max-width:1000px){
   .brand-text em{display:none}
   .zoom-range input[type=range]{width:78px}
-  .canvas-area{padding:64px 28px}
+  .canvas-area{padding:36px 28px}
 }
 @media (max-width:600px){
   .zoom-range{display:none}
